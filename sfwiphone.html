@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101820"><title>Tai Chi — Advanced Flow Walking</title>
+<style>
+:root{--bg:#101820;--fg:#f4f4ed;--accent:#9ac7b5;--muted:#aeb9c1}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit}button{min-height:48px;border:0;border-radius:12px;padding:11px 13px;background:var(--accent);color:#12221d;font-weight:700;touch-action:manipulation}button.secondary{background:#304452;color:var(--fg);border:1px solid #50616c}
+#setup{min-height:100svh;padding:calc(22px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));max-width:850px;margin:auto}
+h1{font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.15;margin:0 0 8px}.sub,.help{color:var(--muted);line-height:1.45}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;background:#1b2b37;border:1px solid #334652;border-radius:15px;margin:16px 0}
+.controls label{grid-column:1/-1;display:grid;gap:7px;color:var(--muted)}
+input{width:100%;min-height:48px;padding:10px;border-radius:10px;border:1px solid #51626e;background:#0d151c;color:var(--fg);font-size:1.1rem}
+#durationList{display:grid;gap:8px}.entry{display:grid;grid-template-columns:28px minmax(0,1fr) 78px;gap:8px;align-items:center;padding:11px;background:#1a2934;border-radius:11px}
+.num{color:var(--muted);text-align:right}.line{font-size:.96rem;line-height:1.3;overflow-wrap:anywhere}.entry input{text-align:center}
+#show{display:none;position:fixed;inset:0;width:100%;height:100dvh;min-height:100svh;padding:calc(76px + env(safe-area-inset-top)) 18px calc(125px + env(safe-area-inset-bottom));align-items:center;justify-content:center;flex-direction:column;text-align:center;overflow:hidden;background:var(--bg)}
+#slideText{max-width:94vw;font-size:clamp(2rem,8vw,4.8rem);line-height:1.16;font-weight:650;overflow-wrap:anywhere;transition:opacity .45s ease,transform .45s ease}#slideText.fade-out{opacity:0;transform:translateY(7px)}
+#clock{margin-top:clamp(22px,5vh,48px);font-size:clamp(3.5rem,17vw,6.5rem);font-weight:300;letter-spacing:.025em;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+#clockLabel{margin-top:10px;color:var(--muted);letter-spacing:.12em;font-size:.78rem;text-transform:uppercase}
+#showControls{position:absolute;top:calc(12px + env(safe-area-inset-top));left:10px;right:10px;display:grid;grid-template-columns:1fr 1fr 1fr .75fr;gap:6px}#showControls button{padding:9px 3px;font-size:.85rem}
+#slideNum{position:absolute;left:15px;bottom:calc(88px + env(safe-area-inset-bottom));color:var(--muted);font-size:.85rem}#timerSmall{position:absolute;right:15px;bottom:calc(88px + env(safe-area-inset-bottom));color:var(--muted);font-size:.85rem}#progress{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--accent);opacity:.8}
+@media(min-width:700px){#setup{padding-left:32px;padding-right:32px}#showControls{left:24px;right:24px;grid-template-columns:repeat(4,130px);justify-content:center}#showControls button{font-size:1rem}}
+@media(prefers-reduced-motion:reduce){#slideText{transition:none}}
+</style></head><body>
+<section id="setup"><h1>Tai Chi — Advanced Flow Walking</h1>
+<p class="sub">iPhone-friendly practice slideshow · Large countdown · Gentle transitions · Default: 60 seconds</p>
+<div class="controls"><label>Default duration (seconds)<input id="defaultSeconds" type="number" min="1" step="1" value="60" inputmode="numeric"></label>
+<button id="applyDefault" class="secondary">Apply to all</button><button id="start">Start slideshow</button><button id="reset" class="secondary">Reset to 60</button></div>
+<p class="sub">Set a time for each slide below. Your timings are saved in this browser on this iPhone.</p>
+<div id="durationList"><div class="entry"><span class="num">1</span><div class="line">Opening</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 1" data-slide="0"></div>
+<div class="entry"><span class="num">2</span><div class="line">Parry, Block and Punch (side-to-side)</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 2" data-slide="1"></div>
+<div class="entry"><span class="num">3</span><div class="line">Monk Chops Wood</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 3" data-slide="2"></div>
+<div class="entry"><span class="num">4</span><div class="line">Heel Kick/Lazy Monk Lies on Pillow</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 4" data-slide="3"></div>
+<div class="entry"><span class="num">5</span><div class="line">Carry the Flag</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 5" data-slide="4"></div>
+<div class="entry"><span class="num">6</span><div class="line">Wind Blows Lotus Leaves (Thread Needle x2)</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 6" data-slide="5"></div>
+<div class="entry"><span class="num">7</span><div class="line">Carry the Basket</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 7" data-slide="6"></div>
+<div class="entry"><span class="num">8</span><div class="line">Insert Incense Stick</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 8" data-slide="7"></div>
+<div class="entry"><span class="num">9</span><div class="line">Advanced Flow Walking (AFW) Combos:</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 9" data-slide="8"></div>
+<div class="entry"><span class="num">10</span><div class="line">Parting the Wild Horses Mane â Playing the PiPa</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 10" data-slide="9"></div>
+<div class="entry"><span class="num">11</span><div class="line">Brushing and Push â Repulse the Monkey</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 11" data-slide="10"></div>
+<div class="entry"><span class="num">12</span><div class="line">Boxing Both Ears â Rooster Stands on One Leg</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 12" data-slide="11"></div>
+<div class="entry"><span class="num">13</span><div class="line">Strike the Tiger â White Ape Presents Fruit</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 13" data-slide="12"></div>
+<div class="entry"><span class="num">14</span><div class="line">Fair Lady Works at Shuttle â Seven Stars</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 14" data-slide="13"></div>
+<div class="entry"><span class="num">15</span><div class="line">Parry, Block and Punch - Fist Under Elbow (x3)</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 15" data-slide="14"></div>
+<div class="entry"><span class="num">16</span><div class="line">Single Whip (Cloud Hands) - Monk Chops Wood (Roll Back x2)</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 16" data-slide="15"></div>
+<div class="entry"><span class="num">17</span><div class="line">White Snake Spits Out Tongue - White Crane Spreads Wings</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 17" data-slide="16"></div>
+<div class="entry"><span class="num">18</span><div class="line">Heel Kick/Boxing Both Ears - Roll Back (x2) &amp; Press</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 18" data-slide="17"></div>
+<div class="entry"><span class="num">19</span><div class="line">High Pat On Horse/Palm Thrust - Carry the Flag</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 19" data-slide="18"></div>
+<div class="entry"><span class="num">20</span><div class="line">Heel Kick/Lazy Monk Lies on Pillow - Tiger Hugs Its Head</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 20" data-slide="19"></div>
+<div class="entry"><span class="num">21</span><div class="line">Wind Blows Lotus Leaves - Needle at Sea Bottom</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 21" data-slide="20"></div>
+<div class="entry"><span class="num">22</span><div class="line">Heel Kick/Palm Thrust - Brush Knee and Push (Clear Cobwebs)</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 22" data-slide="21"></div>
+<div class="entry"><span class="num">23</span><div class="line">Closing</div><input type="number" min="1" step="1" inputmode="numeric" value="60" aria-label="Duration in seconds for slide 23" data-slide="22"></div></div>
+<p class="help">During the slideshow, use Previous, Pause/Resume and Next. You can also swipe left or right to change slides. Tap Exit to return to timing settings.</p></section>
+<section id="show" aria-live="polite"><div id="showControls"><button class="secondary" id="back">← Previous</button><button class="secondary" id="pause">Pause</button><button id="next">Next →</button><button class="secondary" id="exit">Exit</button></div>
+<div id="slideText"></div><div id="clock">60</div><div id="clockLabel">seconds remaining</div><div id="slideNum"></div><div id="timerSmall"></div><div id="progress"></div></section>
+<script>
+const slides = ["Opening", "Parry, Block and Punch (side-to-side)", "Monk Chops Wood", "Heel Kick/Lazy Monk Lies on Pillow", "Carry the Flag", "Wind Blows Lotus Leaves (Thread Needle x2)", "Carry the Basket", "Insert Incense Stick", "Advanced Flow Walking (AFW) Combos:", "Parting the Wild Horses Mane â Playing the PiPa", "Brushing and Push â Repulse the Monkey", "Boxing Both Ears â Rooster Stands on One Leg", "Strike the Tiger â White Ape Presents Fruit", "Fair Lady Works at Shuttle â Seven Stars", "Parry, Block and Punch - Fist Under Elbow (x3)", "Single Whip (Cloud Hands) - Monk Chops Wood (Roll Back x2)", "White Snake Spits Out Tongue - White Crane Spreads Wings", "Heel Kick/Boxing Both Ears - Roll Back (x2) & Press", "High Pat On Horse/Palm Thrust - Carry the Flag", "Heel Kick/Lazy Monk Lies on Pillow - Tiger Hugs Its Head", "Wind Blows Lotus Leaves - Needle at Sea Bottom", "Heel Kick/Palm Thrust - Brush Knee and Push (Clear Cobwebs)", "Closing"];
+const STORAGE_KEY='taiChiAFWslideDurations_v1';
+let durations=slides.map(()=>60),index=0,paused=false,remaining=60,lastTick=null,raf=null,transitionToken=0;
+const setup=document.getElementById('setup'),show=document.getElementById('show'),list=document.getElementById('durationList'),slideText=document.getElementById('slideText');
+function loadSaved(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if(Array.isArray(saved)&&saved.length===slides.length)durations=saved.map(v=>Math.max(1,Number(v)||60));}catch(e){}}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(durations));}catch(e){}}
+function syncInputs(){list.querySelectorAll('input[data-slide]').forEach(inp=>{const i=Number(inp.dataset.slide);inp.value=durations[i];});}
+function attachInputs(){list.querySelectorAll('input[data-slide]').forEach(inp=>inp.addEventListener('change',()=>{const i=Number(inp.dataset.slide);durations[i]=Math.max(1,parseInt(inp.value,10)||60);inp.value=durations[i];save();}));}
+function applyAll(){const sec=Math.max(1,parseInt(document.getElementById('defaultSeconds').value,10)||60);durations=slides.map(()=>sec);save();syncInputs();}
+function formatTime(sec){const s=Math.max(0,Math.ceil(sec));return s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:`${s}`;}
+function updateTimer(){document.getElementById('clock').textContent=formatTime(remaining);document.getElementById('timerSmall').textContent=`${Math.ceil(remaining)} sec`;document.getElementById('progress').style.width=`${Math.max(0,Math.min(100,(1-remaining/durations[index])*100))}%`;}
+function showSlide(animate=true){remaining=durations[index];document.getElementById('slideNum').textContent=`Slide ${index+1} of ${slides.length}`;if(animate){const token=++transitionToken;slideText.classList.add('fade-out');setTimeout(()=>{if(token!==transitionToken)return;slideText.textContent=slides[index];slideText.classList.remove('fade-out');},220);}else{transitionToken++;slideText.classList.remove('fade-out');slideText.textContent=slides[index];}updateTimer();}
+function next(){if(index<slides.length-1){index++;showSlide();}else exitShow();}
+function prev(){if(index>0){index--;showSlide();}}
+function loop(now){if(!paused){if(lastTick===null)lastTick=now;remaining-=(now-lastTick)/1000;lastTick=now;if(remaining<=0){next();lastTick=now;}updateTimer();}else lastTick=now;raf=requestAnimationFrame(loop);}
+function startShow(){index=0;paused=false;lastTick=null;document.getElementById('pause').textContent='Pause';setup.style.display='none';show.style.display='flex';showSlide(false);if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function exitShow(){if(raf)cancelAnimationFrame(raf);raf=null;show.style.display='none';setup.style.display='block';}
+function togglePause(){paused=!paused;document.getElementById('pause').textContent=paused?'Resume':'Pause';lastTick=null;}
+document.getElementById('applyDefault').addEventListener('click',applyAll);document.getElementById('start').addEventListener('click',startShow);
+document.getElementById('reset').addEventListener('click',()=>{durations=slides.map(()=>60);save();syncInputs();});
+document.getElementById('back').addEventListener('click',prev);document.getElementById('next').addEventListener('click',next);
+document.getElementById('pause').addEventListener('click',togglePause);document.getElementById('exit').addEventListener('click',exitShow);
+let sx=null,sy=null;show.addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true});
+show.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.2){if(dx<0)next();else prev();}sx=sy=null;},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){paused=true;document.getElementById('pause').textContent='Resume';}lastTick=null;});
+loadSaved();syncInputs();attachInputs();
+</script></body></html>

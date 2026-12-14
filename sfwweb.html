@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tai Chi — Advanced Flow Walking (Enhanced)</title>
+<style>
+:root { --bg:#101820; --fg:#f4f4ed; --accent:#9ac7b5; --muted:#aeb9c1; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+#setup { min-height:100vh; padding:28px clamp(18px,4vw,56px); max-width:1100px; margin:auto; }
+h1 { margin:0 0 8px; font-weight:650; letter-spacing:.02em; }
+.subtitle { color:var(--muted); margin-bottom:24px; }
+.controls { display:flex; flex-wrap:wrap; align-items:end; gap:12px; padding:16px; background:#1b2b37; border:1px solid #334652; border-radius:14px; margin-bottom:18px; }
+.controls label { display:flex; flex-direction:column; gap:6px; color:var(--muted); font-size:.9rem; }
+input[type=number] { width:105px; padding:9px; border-radius:8px; border:1px solid #51626e; background:#0d151c; color:var(--fg); font-size:1rem; }
+button { border:0; border-radius:9px; padding:11px 16px; background:var(--accent); color:#12221d; font-weight:650; cursor:pointer; }
+button.secondary { background:#304452; color:var(--fg); }
+.list { display:grid; gap:8px; }
+.entry { display:grid; grid-template-columns:44px 1fr 110px; gap:12px; align-items:center; padding:11px 14px; background:#1a2934; border-radius:9px; }
+.num { color:var(--muted); text-align:right; }
+.entry input { width:90px; }
+.entry .line { font-size:1rem; }
+#show { display:none; height:100vh; width:100vw; padding:5vh 6vw; align-items:center; justify-content:center; flex-direction:column; position:relative; text-align:center; overflow:hidden; }
+#slideText { font-size:clamp(2.2rem,6vw,6rem); line-height:1.15; max-width:90vw; font-weight:600; opacity:1; transform:translateY(0); transition:opacity .65s ease, transform .65s ease; }
+#slideText.fade-out { opacity:0; transform:translateY(8px); }
+#clock { margin-top:4vh; font-size:clamp(3rem,8vw,7rem); font-weight:300; letter-spacing:.04em; line-height:1; color:var(--accent); font-variant-numeric:tabular-nums; }
+#clockLabel { margin-top:10px; color:var(--muted); letter-spacing:.18em; font-size:.9rem; text-transform:uppercase; }
+#slideNum { position:absolute; left:30px; bottom:24px; color:var(--muted); font-size:1rem; }
+#timerSmall { position:absolute; right:30px; bottom:24px; color:var(--muted); font-variant-numeric:tabular-nums; font-size:1rem; }
+#progress { position:absolute; left:0; bottom:0; height:4px; width:0; background:var(--accent); transition:width .2s linear; opacity:.7; }
+#showControls { position:absolute; top:20px; display:flex; gap:10px; opacity:.14; transition:opacity .25s; }
+#show:hover #showControls, #showControls:focus-within { opacity:1; }
+@media (max-width:600px) { .entry { grid-template-columns:30px 1fr 88px; gap:8px; } .entry input { width:80px; } #clock { margin-top:3vh; } }
+</style>
+</head>
+<body>
+<section id="setup">
+  <h1>Tai Chi — Advanced Flow Walking</h1>
+  <div class="subtitle">Enhanced practice slideshow • Large countdown clock • Gentle slide transitions • Default: 60 seconds</div>
+  <div class="controls">
+    <label>Default duration (seconds)<input id="defaultSeconds" type="number" min="1" step="1" value="60"></label>
+    <button id="applyDefault" class="secondary">Apply to all slides</button>
+    <button id="start">Start slideshow</button>
+    <button id="reset" class="secondary">Reset durations to 60</button>
+  </div>
+  <div class="list" id="durationList"></div>
+  <p class="subtitle" style="margin-top:20px">During the show, use ← / → or Space to move; Esc exits. Press F for full screen. The large clock counts down each slide's time.</p>
+</section>
+<section id="show">
+  <div id="showControls"><button class="secondary" id="back">← Previous</button><button class="secondary" id="pause">Pause</button><button class="secondary" id="next">Next →</button><button class="secondary" id="exit">Exit</button></div>
+  <div id="slideText"></div>
+  <div id="clock">60</div><div id="clockLabel">seconds remaining</div>
+  <div id="slideNum"></div><div id="timerSmall"></div><div id="progress"></div>
+</section>
+<script>
+const slides = [
+  "Opening",
+  "Parry, Block and Punch (side-to-side)",
+  "Monk Chops Wood",
+  "Heel Kick/Lazy Monk Lies on Pillow",
+  "Carry the Flag",
+  "Wind Blows Lotus Leaves (Thread Needle x2)",
+  "Carry the Basket",
+  "Insert Incense Stick",
+  "Advanced Flow Walking (AFW) Combos:",
+  "Parting the Wild Horses Mane – Playing the PiPa",
+  "Brushing and Push – Repulse the Monkey",
+  "Boxing Both Ears – Rooster Stands on One Leg",
+  "Strike the Tiger – White Ape Presents Fruit",
+  "Fair Lady Works at Shuttle – Seven Stars",
+  "Parry, Block and Punch - Fist Under Elbow (x3)",
+  "Single Whip (Cloud Hands) - Monk Chops Wood (Roll Back x2)",
+  "White Snake Spits Out Tongue - White Crane Spreads Wings",
+  "Heel Kick/Boxing Both Ears - Roll Back (x2) & Press",
+  "High Pat On Horse/Palm Thrust - Carry the Flag",
+  "Heel Kick/Lazy Monk Lies on Pillow - Tiger Hugs Its Head",
+  "Wind Blows Lotus Leaves - Needle at Sea Bottom",
+  "Heel Kick/Palm Thrust - Brush Knee and Push (Clear Cobwebs)",
+  "Closing"
+];
+const STORAGE_KEY = 'taiChiAFWslideDurations_v1';
+let durations=slides.map(()=>60), index=0, paused=false, remaining=60, lastTick=null, raf=null, transitionToken=0;
+const setup=document.getElementById('setup'), show=document.getElementById('show'), list=document.getElementById('durationList'), slideText=document.getElementById('slideText');
+function loadSaved(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));if(Array.isArray(saved)&&saved.length===slides.length)durations=saved.map(v=>Math.max(1,Number(v)||60));}catch{}}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(durations));}catch{}}
+function renderSettings(){list.innerHTML='';slides.forEach((s,i)=>{const row=document.createElement('div');row.className='entry';const n=document.createElement('span');n.className='num';n.textContent=i+1;const txt=document.createElement('div');txt.className='line';txt.textContent=s;const inp=document.createElement('input');inp.type='number';inp.min='1';inp.step='1';inp.value=durations[i];inp.title='Seconds for slide '+(i+1);inp.setAttribute('aria-label','Duration seconds for slide '+(i+1));inp.addEventListener('change',()=>{durations[i]=Math.max(1,parseInt(inp.value)||60);inp.value=durations[i];save();});row.append(n,txt,inp);list.appendChild(row);});}
+function applyAll(){const sec=Math.max(1,parseInt(document.getElementById('defaultSeconds').value)||60);durations=slides.map(()=>sec);save();renderSettings();}
+function formatTime(sec){const s=Math.max(0,Math.ceil(sec));return s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:`${s}`;}
+function updateTimer(){document.getElementById('clock').textContent=formatTime(remaining);document.getElementById('timerSmall').textContent=`${Math.ceil(remaining)} sec`;document.getElementById('progress').style.width=`${Math.max(0,Math.min(100,(1-remaining/durations[index])*100))}%`;}
+function showSlide(animate=true){remaining=durations[index];document.getElementById('slideNum').textContent=`Slide ${index+1} of ${slides.length}`;if(animate){const token=++transitionToken;slideText.classList.add('fade-out');setTimeout(()=>{if(token!==transitionToken)return;slideText.textContent=slides[index];slideText.classList.remove('fade-out');},280);}else{transitionToken++;slideText.classList.remove('fade-out');slideText.textContent=slides[index];}updateTimer();}
+function next(){if(index<slides.length-1){index++;showSlide();}else exitShow();}
+function prev(){if(index>0){index--;showSlide();}}
+function loop(now){if(!paused){if(lastTick===null)lastTick=now;const dt=(now-lastTick)/1000;lastTick=now;remaining-=dt;if(remaining<=0){next();lastTick=now;}updateTimer();}else lastTick=now;raf=requestAnimationFrame(loop);}
+function startShow(){index=0;paused=false;lastTick=null;document.getElementById('pause').textContent='Pause';setup.style.display='none';show.style.display='flex';showSlide(false);if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+function exitShow(){if(raf)cancelAnimationFrame(raf);show.style.display='none';setup.style.display='block';}
+function togglePause(){paused=!paused;document.getElementById('pause').textContent=paused?'Resume':'Pause';lastTick=null;}
+document.getElementById('applyDefault').onclick=applyAll;document.getElementById('start').onclick=startShow;document.getElementById('reset').onclick=()=>{durations=slides.map(()=>60);save();renderSettings();};document.getElementById('back').onclick=prev;document.getElementById('next').onclick=next;document.getElementById('pause').onclick=togglePause;document.getElementById('exit').onclick=exitShow;
+document.addEventListener('keydown',e=>{if(show.style.display==='flex'){if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();next();}else if(e.key==='ArrowLeft'){prev();}else if(e.key==='Escape'){exitShow();}else if(e.key.toLowerCase()==='f'){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}}});
+loadSaved();renderSettings();
+</script>
+</body>
+</html>
